@@ -1,202 +1,116 @@
-**Cross-Domain Generalization Challenges in Waste Image Classification Under Real-World Variations**
+# Cross-Dataset Generalization Challenges in Waste Image Classification Under Real-World Variations
 
 **Authors:** Siddhi Jha, Pooja Gupta  
 **Department:** Data Science and Engineering  
 **Institution:** Manipal University Jaipur, Jaipur, India
 
-## 1. Abstract
-This project investigates the cross-dataset generalization of deep learning-based waste image classifiers trained on TrashNet and evaluated on RealWaste. Five model configurations are examined: Custom CNN, baseline MobileNetV2, MobileNetV2 with standard data augmentation, MobileNetV2 with partial fine-tuning, and MobileNetV2 with strong data augmentation.
-The models are trained using the TrashNet dataset and independently evaluated on a stratified held-out subset of RealWaste containing 928 images from five common waste categories.
-The experimental results demonstrate that Strong Augmentation MobileNetV2 achieves the highest overall classification performance, while Fine-Tuned MobileNetV2 obtains the highest weighted precision. The study highlights the challenges of transferring models trained on controlled images to real-world waste environments.
+## 1. Project Overview
 
-## 2. Problem Statement
-Deep learning-based waste classification models may achieve good performance on controlled benchmark datasets but experience reduced accuracy when evaluated on images captured under real-world conditions.
-Variations in lighting, background, object orientation, and image characteristics create a dataset shift that affects model generalization.
-This study investigates the cross-dataset generalization capability of lightweight deep learning models by training on TrashNet and evaluating independently on RealWaste without target-domain training or fine-tuning.
+This repository contains the implementation and experimental evaluation of deep learning-based waste image classification models using the TrashNet and RealWaste datasets.
 
-## 3. Objectives
-- Develop and evaluate deep learning-based waste classification models.
-- Compare Custom CNN and MobileNetV2 architectures.
-- Investigate the impact of standard and strong data augmentation.
-- Examine the effect of partial fine-tuning.
-- Evaluate cross-dataset generalization using an independent target dataset.
-- Analyze classification performance using accuracy, precision, recall, F1-score, and confusion matrices.
+The study investigates cross-dataset generalization by training models on TrashNet and evaluating their performance on the external RealWaste dataset without target-domain training or adaptation.
 
-## 4. Datasets
-### 4.1 TrashNet – Source Dataset
-TrashNet is used for model training and validation.
-- Total images: 2,527
-- Number of classes: 6
-- Training split: 70%
-- Validation split: 15%
-- Testing split: 15%
-- Random seed: 42
+Two CNN architectures are evaluated:
 
-**Classes:**
-- Cardboard
-- Glass
-- Metal
-- Paper
-- Plastic
-- Trash
-Dataset: https://github.com/garythung/trashnet
-### 4.2 RealWaste – External Target Dataset
-RealWaste is used for independent cross-dataset evaluation.
-- Selected images: 3,092
-- Selected categories: 5
-- Development split: 70%
-- Held-out test split: 30%
-- Held-out test images: 928
-- Random seed: 42
+- MobileNetV2 with ImageNet-based transfer learning and fine-tuning.
+- Custom Convolutional Neural Network (Custom CNN).
 
-**Selected classes:**
-- Cardboard
-- Glass
-- Metal
-- Paper
-- Plastic
-Dataset: https://doi.org/10.24432/C5SS4G
-The original six-class model output space is retained during evaluation. Predictions assigned to the unsupported Trash class are counted as incorrect.
+## 2. Datasets
 
-## 5. Methodology
-The experimental workflow consists of the following stages:
-1. Dataset acquisition and organization.
-2. Stratified source-domain dataset splitting.
-3. Image resizing and model-specific preprocessing.
-4. Model construction and training using TrashNet.
-5. Model checkpoint saving.
-6. Independent evaluation using RealWaste.
-7. Class-wise performance analysis.
-8. Confusion matrix generation and comparison.
+**TrashNet:** Used as the source dataset for model training, validation, and testing. It contains six categories: cardboard, glass, metal, paper, plastic, and trash.
 
-### 5.1 Preprocessing
-- Image dimensions: 224 × 224 × 3
-- Color format: RGB
-- Batch size: 32
-- Custom CNN normalization: Pixel values scaled using 1/255.
-- MobileNetV2 preprocessing: Pixel values scaled to the range [-1, 1].
+**RealWaste:** Used for external evaluation. The evaluation considers five categories shared with TrashNet: cardboard, glass, metal, paper, and plastic.
 
-### 5.2 Model Configurations
-Five model configurations are evaluated:
+A total of 3,092 RealWaste images were evaluated.
 
-**1. Custom CNN**
-- Three convolutional blocks.
-- 32, 64, and 128 filters.
-- ReLU activation.
-- Max pooling.
-- 128-unit dense layer.
-- 50% dropout.
+Dataset sources:
+
+- TrashNet: https://github.com/garythung/trashnet
+- RealWaste: https://doi.org/10.24432/C5SS4G
+
+The datasets are not included in this repository and must be obtained from their respective sources.
+
+## 3. Models
+
+### MobileNetV2
+- ImageNet-pretrained backbone.
+- Global Average Pooling.
+- Dropout regularization.
+- Six-class softmax output.
+- Frozen-backbone training followed by partial fine-tuning.
+
+### Custom CNN
+- Four convolutional blocks.
+- Batch normalization and ReLU activation.
+- Max pooling and dropout.
+- Global Average Pooling.
+- Fully connected classification layer.
 - Six-class softmax output.
 
-**2. Baseline MobileNetV2**
-- ImageNet-pretrained weights.
-- Frozen feature extraction backbone.
-- Global average pooling.
-- Dropout rate of 0.30.
-- Six-class classification head.
+## 4. Experimental Setup
 
-**3. Standard Augmentation MobileNetV2**
-- Horizontal flipping.
-- Rotation factor: 0.1.
-- Zoom factor: 0.1.
+- Input image size: 224 × 224 pixels.
+- Batch size: 32.
+- Dataset split: 70% training, 15% validation, and 15% testing for TrashNet.
+- Random seed: 42.
+- Framework: TensorFlow 2.22.0.
+- Evaluation: Held-out TrashNet test set and external RealWaste dataset.
 
-**4. Fine-Tuned MobileNetV2**
-- Initialized from the standard-augmentation model.
-- Last 30 backbone layers unfrozen.
-- Batch Normalization layers frozen.
-- Adam optimizer.
-- Learning rate: 1 × 10⁻⁵.
-- Five additional epochs.
+The RealWaste evaluation uses the five categories shared between the datasets. The models retain their six-class output layer, and unsupported trash predictions are counted as incorrect in overall accuracy.
 
-**5. Strong Augmentation MobileNetV2**
-- Horizontal flipping.
-- Rotation factor: 0.15.
-- Zoom factor: 0.15.
-- Contrast factor: 0.2.
-- Dropout rate: 0.40.
-- 15 training epochs.
+## 5. Experimental Results
 
-## 6. Experimental Results
-The following table presents the performance of all five model configurations on the RealWaste held-out test set.
-| Model | Accuracy | Precision | Recall | F1-score |
-|---|---:|---:|---:|---:|
-| Custom CNN | 35.56% | 0.3670 | 0.3556 | 0.3412 |
-| Baseline MobileNetV2 | 49.89% | 0.6150 | 0.4989 | 0.5361 |
-| Standard Augmentation MobileNetV2 | 46.34% | 0.6549 | 0.4634 | 0.5294 |
-| Fine-Tuned MobileNetV2 | 45.47% | 0.6854 | 0.4547 | 0.5207 |
-| Strong Augmentation MobileNetV2 | **50.75%** | 0.6235 | 0.5075 | **0.5494** |
+| Model | TrashNet Accuracy | RealWaste Accuracy |
+|---|---:|---:|
+| MobileNetV2 | 86.58% | 48.12% |
+| Custom CNN | 23.68% | 16.27% |
 
-### Key Findings
-- Strong Augmentation MobileNetV2 achieved the highest accuracy of 50.75%.
-- Strong Augmentation MobileNetV2 achieved the highest weighted F1-score of 0.5494.
-- Fine-Tuned MobileNetV2 achieved the highest weighted precision of 0.6854.
-- Custom CNN recorded the lowest overall accuracy of 35.56%.
-- Metal achieved the highest class-wise F1-score (0.70) for Strong Augmentation MobileNetV2.
-- Glass and cardboard showed comparatively lower recall.
+MobileNetV2 achieved stronger classification performance than the Custom CNN on both datasets. Its accuracy decreased by 38.46 percentage points during external evaluation, highlighting the challenges of cross-dataset generalization.
 
-## 7. Evaluation Metrics
-The following evaluation metrics are used:
+## 6. Repository Structure
+
+```text
+Waste-Classification-Cross-Dataset-Generalization/
+│
+├── notebooks/
+│   ├── Waste_Classification_VSCode.ipynb
+│   └── README.md
+│
+└── README.md
+```
+
+## 7. How to Run
+
+1. Clone or download this repository.
+2. Download the TrashNet and RealWaste datasets from their respective sources.
+3. Open `notebooks/Waste_Classification_VSCode.ipynb` in Jupyter Notebook or Visual Studio Code.
+4. Configure the dataset and output directory paths according to your local environment.
+5. Install the required Python dependencies.
+6. Execute the notebook cells in sequence.
+
+The notebook uses local dataset and output paths that may need to be modified before execution on another system.
+
+## 8. Evaluation Metrics
+
+The models are evaluated using:
+
 - Accuracy
-- Weighted Precision
-- Weighted Recall
+- Precision
+- Recall
 - Weighted F1-score
-- Class-wise Precision, Recall, and F1-score
-- Confusion Matrix
+- Confusion matrices
+- Class-wise classification performance
 
-## 8. Technologies and Tools
-- Python
-- TensorFlow / Keras
-- Google Colab
-- MobileNetV2
-- Convolutional Neural Networks (CNN)
-- NumPy
-- Pandas
-- Matplotlib
-- Scikit-learn
+## 9. Reproducibility
 
-## 9. Experimental Environment
-| Configuration | Details |
-|---|---|
-| Execution Environment | Google Colab |
-| Framework | TensorFlow / Keras |
-| Input Size | 224 × 224 × 3 |
-| Batch Size | 32 |
-| Optimizer | Adam |
-| Source Dataset | TrashNet |
-| Target Dataset | RealWaste |
+A fixed random seed of 42 was used for Python, NumPy, and TensorFlow. Training histories and model checkpoints were recorded during experimentation.
 
-Inference latency, energy consumption, throughput, and memory usage were not measured in this study.
+The reported results represent a single experimental run. Multiple independent runs and statistical significance tests were not performed.
 
-## 10. Limitations
-- Each model configuration was trained only once.
-- Evaluation uses a single source-data split and one external test partition.
+## 10. License
 
-## 11. Future Work
-Future research may investigate:
-- Multiple training runs with different random seeds.
-- Broader domain-diverse training datasets.
-- Class-balanced learning strategies.
-- Confidence calibration.
-- Domain adaptation techniques.
-- Model quantization and edge deployment.
-- Inference latency, memory usage, and energy consumption.
+No separate license has been specified for this repository. Please contact the repository authors regarding reuse of the implementation.
 
-## 12. Research Contribution
-The primary contribution of this study is an empirical evaluation of cross-dataset generalization from TrashNet to RealWaste.
-Unlike conventional within-dataset evaluation, this work investigates how different training configurations perform on an independent target dataset without target-domain training or fine-tuning.
-The study also retains the complete six-class output space and counts predictions assigned to the unsupported Trash class as incorrect, providing a transparent evaluation protocol.
+## 11. Citation
 
-## 13. Authors
-**Siddhi Jha**  
-Conceptualization, methodology, implementation, and manuscript preparation.
-
-**Pooja Gupta**  
-Supervision, manuscript review, and editing.
-
-Department of Data Science and Engineering  
-Manipal University Jaipur, Jaipur, India.
-
-## 14. References
-
-1. TrashNet Dataset: https://github.com/garythung/trashnet
-2. RealWaste Dataset: https://doi.org/10.24432/C5SS4G
+If you use this implementation in your research, please cite the associated research paper after its publication.
